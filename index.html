@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>// COMMAND CENTER</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#07070f; --bg2:#0d0d1c; --card:#12122a; --card2:#171734;
+    --line:rgba(0,240,255,.08);
+    --cyan:#00f0ff; --pink:#ff2d78; --yellow:#fcee0a; --green:#00ff9c; --purple:#b96bff;
+    --text:#e6e6ff; --text2:#8a8ab5; --text3:#55557a;
+    --disp:'Orbitron',sans-serif; --ui:'Rajdhani',sans-serif; --mono:'Share Tech Mono',monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:var(--ui); color:var(--text); min-height:100%; padding:26px 22px 40px;
+    background:
+      radial-gradient(1200px 600px at 80% -10%, rgba(255,45,120,.08), transparent 60%),
+      radial-gradient(1000px 500px at 0% 110%, rgba(0,240,255,.07), transparent 55%),
+      linear-gradient(var(--line) 1px,transparent 1px),
+      linear-gradient(90deg,var(--line) 1px,transparent 1px),
+      linear-gradient(180deg,#07070f 0%,#0b0b1a 60%,#120a1f 100%);
+    background-size:auto,auto,46px 46px,46px 46px,100% 100%;
+    background-attachment:fixed;
+  }
+  .wrap{max-width:1080px;margin:0 auto}
+
+  /* ---------- top bar ---------- */
+  .top{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;
+       border-bottom:1px solid rgba(255,45,120,.2);padding-bottom:18px;margin-bottom:22px}
+  .brandline{font-family:var(--mono);font-size:.72rem;letter-spacing:.25em;color:var(--pink);text-transform:uppercase}
+  .greet{font-family:var(--disp);font-weight:700;font-size:1.5rem;margin-top:4px;
+         background:linear-gradient(90deg,#fff,#00f0ff);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+  .loc{font-family:var(--mono);font-size:.72rem;color:var(--text2);margin-top:5px;letter-spacing:.08em}
+  .clockwrap{text-align:right}
+  #clock{font-family:var(--disp);font-weight:900;font-size:3rem;line-height:1;letter-spacing:.02em;
+         color:var(--cyan);text-shadow:0 0 24px rgba(0,240,255,.4)}
+  #clock .sec{font-size:1.4rem;color:var(--pink);text-shadow:0 0 16px rgba(255,45,120,.5)}
+  #date{font-family:var(--mono);font-size:.8rem;color:var(--text2);margin-top:6px;letter-spacing:.14em;text-transform:uppercase}
+
+  /* ---------- grid ---------- */
+  .grid{display:grid;grid-template-columns:1.1fr 1fr;gap:16px}
+  .card{background:linear-gradient(160deg,var(--card),var(--card2));border:1px solid rgba(138,138,181,.14);
+        border-radius:16px;padding:18px 20px;position:relative;overflow:hidden}
+  .card::before{content:"";position:absolute;top:0;left:0;right:0;height:2px;
+                background:linear-gradient(90deg,transparent,var(--accent,#00f0ff),transparent);opacity:.7}
+  .card.wx{--accent:var(--cyan)} .card.commute{--accent:var(--yellow)}
+  .card.focus{--accent:var(--pink)} .card.pad{--accent:var(--green)}
+  .ctitle{font-family:var(--mono);font-size:.68rem;letter-spacing:.2em;text-transform:uppercase;
+          color:var(--text2);display:flex;align-items:center;gap:8px;margin-bottom:14px}
+  .ctitle b{width:7px;height:7px;border-radius:2px;background:var(--accent,#00f0ff);box-shadow:0 0 8px var(--accent,#00f0ff)}
+
+  /* weather */
+  .wx-main{display:flex;align-items:center;gap:16px}
+  .wx-icon{font-size:3.2rem;line-height:1;filter:drop-shadow(0 0 10px rgba(0,240,255,.35))}
+  .wx-temp{font-family:var(--disp);font-weight:700;font-size:2.6rem;color:#fff}
+  .wx-desc{font-size:1.05rem;color:var(--text);text-transform:capitalize}
+  .wx-sub{font-family:var(--mono);font-size:.74rem;color:var(--text2);margin-top:3px}
+  .wx-row{display:flex;gap:18px;margin-top:14px;flex-wrap:wrap}
+  .wx-chip{font-family:var(--mono);font-size:.74rem;color:var(--text2)}
+  .wx-chip b{color:var(--cyan);font-weight:400}
+
+  /* commute */
+  .cmt{display:flex;flex-direction:column;gap:10px}
+  .cmt a{display:flex;align-items:center;justify-content:space-between;gap:12px;text-decoration:none;
+         background:rgba(0,0,0,.25);border:1px solid rgba(252,238,10,.18);border-radius:11px;
+         padding:12px 14px;color:var(--text);transition:.18s}
+  .cmt a:hover{border-color:var(--yellow);box-shadow:0 0 16px rgba(252,238,10,.18);transform:translateY(-1px)}
+  .cmt .dest{font-weight:600;font-size:1rem}
+  .cmt .meta{font-family:var(--mono);font-size:.72rem;color:var(--text2)}
+  .cmt .go{font-family:var(--mono);font-size:.7rem;color:var(--yellow);letter-spacing:.1em}
+
+  /* focus */
+  .focus-list{display:flex;flex-direction:column;gap:9px}
+  .fitem{display:flex;align-items:center;gap:11px;background:rgba(0,0,0,.22);border:1px solid rgba(138,138,181,.12);
+         border-radius:10px;padding:9px 12px}
+  .fbox{width:18px;height:18px;flex:0 0 auto;border:1.5px solid var(--pink);border-radius:5px;cursor:pointer;
+        display:flex;align-items:center;justify-content:center;transition:.15s}
+  .fbox.on{background:var(--pink);box-shadow:0 0 10px rgba(255,45,120,.5)}
+  .fbox.on::after{content:"✓";color:#12001a;font-size:.8rem;font-weight:700}
+  .fitem input{flex:1;background:transparent;border:none;outline:none;color:var(--text);
+               font-family:var(--ui);font-size:1rem;font-weight:500}
+  .fitem input::placeholder{color:var(--text3)}
+  .fitem.done input{color:var(--text3);text-decoration:line-through}
+  .fitem span.ftext{flex:1;color:var(--text);font-size:1rem}
+  .fitem.done span.ftext{color:var(--text3);text-decoration:line-through}
+  .fdel{color:var(--text3);cursor:pointer;font-size:1.2rem;line-height:1;padding:0 2px}
+  .fdel:hover{color:var(--pink)}
+  .add-row{display:flex;gap:8px;margin-bottom:12px}
+  .add-row input{flex:1;background:rgba(0,0,0,.3);border:1px solid rgba(255,45,120,.25);border-radius:9px;
+    padding:9px 12px;color:var(--text);font-family:var(--ui);font-size:.95rem;outline:none}
+  .add-row input:focus{border-color:var(--pink);box-shadow:0 0 12px rgba(255,45,120,.2)}
+  .add-row input::placeholder{color:var(--text3)}
+  .add-row button{background:var(--pink);color:#12001a;border:none;border-radius:9px;width:42px;
+    font-size:1.4rem;font-weight:700;cursor:pointer;line-height:1;transition:.15s}
+  .add-row button:hover{box-shadow:0 0 14px rgba(255,45,120,.5)}
+  .empty-todo{font-family:var(--mono);font-size:.74rem;color:var(--text3);padding:8px 2px}
+  .fhint{font-family:var(--mono);font-size:.64rem;color:var(--text3);margin-top:10px;letter-spacing:.06em}
+
+  /* launchpad */
+  .pad{margin-top:16px}
+  .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  .tile{display:flex;flex-direction:column;gap:8px;text-decoration:none;color:var(--text);
+        background:rgba(0,0,0,.25);border:1px solid rgba(138,138,181,.14);border-radius:13px;
+        padding:15px 14px;transition:.18s;min-height:92px}
+  .tile:hover{transform:translateY(-3px);border-color:var(--tc,#00f0ff);box-shadow:0 0 20px var(--tg,rgba(0,240,255,.25))}
+  .tile .ic{font-size:1.5rem;line-height:1}
+  .tile .nm{font-family:var(--disp);font-weight:500;font-size:.92rem;letter-spacing:.02em}
+  .tile .ds{font-family:var(--mono);font-size:.64rem;color:var(--text2);letter-spacing:.04em}
+
+  /* leave-by */
+  .leaveby{margin-top:12px;border-top:1px solid rgba(252,238,10,.14);padding-top:11px}
+  .lb-inputs{display:flex;gap:16px;flex-wrap:wrap;font-family:var(--mono);font-size:.72rem;color:var(--text2)}
+  .lb-inputs label{display:flex;align-items:center;gap:6px}
+  .lb-inputs input{background:rgba(0,0,0,.3);border:1px solid rgba(252,238,10,.2);border-radius:7px;
+    color:var(--text);font-family:var(--mono);font-size:.78rem;padding:4px 7px;outline:none}
+  .lb-inputs input[type=number]{width:54px}
+  .lb-out{margin-top:10px;font-family:var(--ui);font-size:1rem;color:var(--text)}
+  .lb-out b{color:var(--yellow);font-weight:700}
+  .lb-tag{font-family:var(--mono);font-size:.72rem;color:var(--text2);margin-left:4px}
+  .lb-out.urgent .lb-tag{color:var(--pink);font-weight:700;text-shadow:0 0 10px rgba(255,45,120,.5)}
+  /* gym */
+  .gym-today{font-family:var(--disp);font-weight:700;font-size:1.5rem;color:#fff;margin-bottom:11px}
+  .gym-rot{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:13px}
+  .gchip{font-family:var(--mono);font-size:.64rem;color:var(--text2);border:1px solid rgba(138,138,181,.2);
+    border-radius:20px;padding:3px 10px}
+  .gchip.on{color:#001810;background:var(--green);border-color:var(--green);box-shadow:0 0 10px rgba(0,255,156,.4)}
+  .gymbtn{background:rgba(0,255,156,.12);color:var(--green);border:1px solid rgba(0,255,156,.35);
+    border-radius:9px;padding:8px 13px;font-family:var(--ui);font-weight:600;font-size:.86rem;cursor:pointer;transition:.15s}
+  .gymbtn:hover{background:rgba(0,255,156,.2);box-shadow:0 0 14px rgba(0,255,156,.25)}
+  .gym-input{width:100%;margin-top:12px;background:rgba(0,0,0,.25);border:1px solid rgba(138,138,181,.15);
+    border-radius:8px;color:var(--text2);font-family:var(--mono);font-size:.68rem;padding:6px 9px;outline:none}
+  .gym-input:focus{border-color:var(--green);color:var(--text)}
+
+  footer{margin-top:26px;text-align:center;font-family:var(--mono);font-size:.68rem;
+         color:var(--text3);letter-spacing:.16em;text-transform:uppercase}
+  footer b{color:var(--pink)}
+
+  @media(max-width:720px){
+    #clock{font-size:2.3rem} .greet{font-size:1.25rem}
+    .grid{grid-template-columns:1fr} .tiles{grid-template-columns:repeat(2,1fr)}
+    .top{align-items:flex-start} .clockwrap{text-align:left}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="top">
+    <div>
+      <div class="brandline">// NexusFang · Command Center</div>
+      <div class="greet" id="greet">Loading…</div>
+      <div class="loc" id="loc">Raleigh, NC · Eastern Time</div>
+    </div>
+    <div class="clockwrap">
+      <div id="clock">--:--</div>
+      <div id="date">—</div>
+    </div>
+  </div>
+
+  <div class="grid">
+    <!-- WEATHER -->
+    <div class="card wx">
+      <div class="ctitle"><b></b> Weather · Raleigh</div>
+      <div class="wx-main">
+        <div class="wx-icon" id="wx-icon">⬤</div>
+        <div>
+          <div class="wx-temp" id="wx-temp">--°</div>
+          <div class="wx-desc" id="wx-desc">loading…</div>
+          <div class="wx-sub" id="wx-feels"></div>
+        </div>
+      </div>
+      <div class="wx-row">
+        <div class="wx-chip">HIGH <b id="wx-hi">--</b></div>
+        <div class="wx-chip">LOW <b id="wx-lo">--</b></div>
+        <div class="wx-chip" id="wx-status"></div>
+      </div>
+    </div>
+
+    <!-- COMMUTE -->
+    <div class="card commute">
+      <div class="ctitle"><b></b> Commute</div>
+      <div class="cmt">
+        <a id="route-gym" href="#" target="_blank" rel="noopener">
+          <div><div class="dest">🏋 Planet Fitness</div><div class="meta">Six Forks Rd — pre-work stop</div></div>
+          <div class="go">ROUTE ▸</div>
+        </a>
+        <a id="route-office" href="#" target="_blank" rel="noopener">
+          <div><div class="dest">🏛 NCACC Office</div><div class="meta">W Jones St · downtown Raleigh</div></div>
+          <div class="go">ROUTE ▸</div>
+        </a>
+      </div>
+      <div class="leaveby">
+        <div class="lb-inputs">
+          <label>arrive by <input id="lb-arrive" type="time" value="08:40"></label>
+          <label>buffer <input id="lb-mins" type="number" min="0" max="180" value="35"> min</label>
+        </div>
+        <div class="lb-out" id="lb-out">—</div>
+      </div>
+    </div>
+
+    <!-- TO-DO -->
+    <div class="card focus">
+      <div class="ctitle"><b></b> To-Do</div>
+      <div class="add-row">
+        <input id="todo-input" type="text" placeholder="Add a task…">
+        <button id="todo-add" title="Add">+</button>
+      </div>
+      <div class="focus-list" id="focus-list"></div>
+      <div class="fhint">saved in this browser · Outlook To Do sync coming in v2</div>
+    </div>
+
+    <!-- GYM -->
+    <div class="card gym" style="--accent:var(--green)">
+      <div class="ctitle"><b></b> Gym · Today</div>
+      <div class="gym-today" id="gym-today">—</div>
+      <div class="gym-rot" id="gym-rot"></div>
+      <button id="gym-next" class="gymbtn">Mark done · next ▸</button>
+      <input id="gym-edit" class="gym-input" placeholder="edit rotation (comma-separated)">
+    </div>
+  </div>
+
+  <!-- LAUNCHPAD -->
+  <div class="card pad">
+    <div class="ctitle"><b></b> Launchpad</div>
+    <div class="tiles" id="tiles"></div>
+  </div>
+
+  <footer>// Stay <b>locked in</b> · NexusFang Command Center</footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var TZ = "America/New_York";
+  var LAT = 35.7796, LON = -78.6382; // Raleigh, NC
+
+  /* ============ EDIT YOUR LINKS HERE ============ */
+  var LINKS = [
+    { nm:"LOCK IN",    ds:"fitness",   ic:"💪", url:"https://nexusfang-tech.github.io/lockin",        c:"#00f0ff" },
+    { nm:"//SYSTEM",   ds:"life rpg",  ic:"⚔",  url:"https://system.nexusfang.workers.dev",           c:"#b96bff" },
+    { nm:"Teams",      ds:"work chat",  ic:"💬", url:"https://teams.microsoft.com",                    c:"#b96bff" },
+    { nm:"Portfolio",  ds:"nexusfang", ic:"🛰", url:"https://nexusfang-tech.github.io",                c:"#ff2d78" },
+    { nm:"GitHub",     ds:"repos",     ic:"🐙", url:"https://github.com/NexusFang-tech",               c:"#e6e6ff" },
+    { nm:"County Connect", ds:"work",  ic:"🏛", url:"https://connect.ncacc.org",                       c:"#fcee0a" },
+    { nm:"Outlook",    ds:"work mail", ic:"✉",  url:"https://outlook.office.com/mail",                 c:"#00f0ff" },
+    { nm:"Calendar",   ds:"schedule",  ic:"📅", url:"https://outlook.office.com/calendar",             c:"#b96bff" }
+  ];
+  /* =============================================== */
+
+  // ---- clock / greeting ----
+  function pad(n){ return (n<10?"0":"")+n; }
+  function tick(){
+    var now = new Date();
+    var t = new Date(now.toLocaleString("en-US",{timeZone:TZ}));
+    var h=t.getHours(), m=t.getMinutes(), s=t.getSeconds();
+    var hh = (h%12)||12, ap = h<12?"AM":"PM";
+    document.getElementById("clock").innerHTML = pad(hh)+":"+pad(m)+" <span class='sec'>"+pad(s)+" "+ap+"</span>";
+    document.getElementById("date").textContent =
+      t.toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric",timeZone:TZ});
+    var g = h<5?"Burning the midnight oil": h<12?"Good morning": h<17?"Good afternoon": h<21?"Good evening":"Winding down";
+    document.getElementById("greet").textContent = g+", Matt";
+    renderLB();
+  }
+
+  // ---- weather (Open-Meteo, no key) ----
+  var WMO = {
+    0:["Clear sky","☀️"],1:["Mainly clear","🌤️"],2:["Partly cloudy","⛅"],3:["Overcast","☁️"],
+    45:["Fog","🌫️"],48:["Rime fog","🌫️"],51:["Light drizzle","🌦️"],53:["Drizzle","🌦️"],55:["Heavy drizzle","🌧️"],
+    61:["Light rain","🌧️"],63:["Rain","🌧️"],65:["Heavy rain","🌧️"],66:["Freezing rain","🌨️"],67:["Freezing rain","🌨️"],
+    71:["Light snow","🌨️"],73:["Snow","❄️"],75:["Heavy snow","❄️"],77:["Snow grains","❄️"],
+    80:["Showers","🌦️"],81:["Showers","🌧️"],82:["Violent showers","⛈️"],85:["Snow showers","🌨️"],86:["Snow showers","❄️"],
+    95:["Thunderstorm","⛈️"],96:["Thunderstorm","⛈️"],99:["Thunderstorm","⛈️"]
+  };
+  function loadWeather(){
+    var url="https://api.open-meteo.com/v1/forecast?latitude="+LAT+"&longitude="+LON+
+      "&current=temperature_2m,apparent_temperature,weather_code&daily=temperature_2m_max,temperature_2m_min"+
+      "&temperature_unit=fahrenheit&timezone="+encodeURIComponent(TZ);
+    fetch(url).then(function(r){return r.json();}).then(function(d){
+      var c=d.current, day=d.daily, w=WMO[c.weather_code]||["—","⬤"];
+      document.getElementById("wx-icon").textContent=w[1];
+      document.getElementById("wx-temp").textContent=Math.round(c.temperature_2m)+"°";
+      document.getElementById("wx-desc").textContent=w[0];
+      document.getElementById("wx-feels").textContent="feels like "+Math.round(c.apparent_temperature)+"°F";
+      document.getElementById("wx-hi").textContent=Math.round(day.temperature_2m_max[0])+"°";
+      document.getElementById("wx-lo").textContent=Math.round(day.temperature_2m_min[0])+"°";
+      document.getElementById("wx-status").textContent="";
+    }).catch(function(){
+      document.getElementById("wx-desc").textContent="offline";
+      document.getElementById("wx-status").innerHTML="<b style='color:#ff2d78'>no connection</b>";
+    });
+  }
+
+  // ---- commute links ----
+  function mapUrl(dest){ return "https://www.google.com/maps/dir/?api=1&travelmode=driving&destination="+encodeURIComponent(dest); }
+  document.getElementById("route-gym").href = mapUrl("Planet Fitness, Six Forks Road, Raleigh, NC");
+  document.getElementById("route-office").href = mapUrl("NCACC, W Jones St, Raleigh, NC 27603");
+
+  // ---- leave-by timer ----
+  var LKEY="cc.leaveby.v1";
+  function loadLB(){
+    try{ var s=JSON.parse(localStorage.getItem(LKEY)||"null");
+      if(s){ if(s.arrive) document.getElementById("lb-arrive").value=s.arrive;
+             if(s.mins!=null) document.getElementById("lb-mins").value=s.mins; } }catch(e){}
+  }
+  function saveLB(){ try{ localStorage.setItem(LKEY,JSON.stringify(
+    {arrive:document.getElementById("lb-arrive").value, mins:+document.getElementById("lb-mins").value})); }catch(e){} }
+  function renderLB(){
+    var arrive=document.getElementById("lb-arrive").value, mins=+document.getElementById("lb-mins").value||0;
+    var out=document.getElementById("lb-out");
+    if(!arrive){ out.textContent="set an arrival time"; out.className="lb-out"; return; }
+    var now=new Date(new Date().toLocaleString("en-US",{timeZone:TZ}));
+    var p=arrive.split(":"), target=new Date(now); target.setHours(+p[0],+p[1],0,0);
+    var leave=new Date(target.getTime()-mins*60000);
+    var lh=leave.getHours(), h12=(lh%12)||12, ap=lh<12?"AM":"PM";
+    var diff=Math.round((leave-now)/60000), tag;
+    if(diff>1) tag="in "+diff+" min"; else if(diff>=-1) tag="LEAVE NOW"; else tag="window passed";
+    out.innerHTML="Leave by <b>"+h12+":"+pad(leave.getMinutes())+" "+ap+"</b><span class='lb-tag'>"+tag+"</span>";
+    out.className="lb-out"+((diff<=1&&diff>=-1)?" urgent":"");
+  }
+
+  // ---- gym split tracker ----
+  var GKEY="cc.gym.v1";
+  var gym={rot:["Chest & Triceps","Back & Biceps","Legs","Shoulders & Abs","Rest"],i:0};
+  function loadGym(){ try{ var s=JSON.parse(localStorage.getItem(GKEY)||"null"); if(s&&s.rot&&s.rot.length) gym=s; }catch(e){} }
+  function saveGym(){ try{ localStorage.setItem(GKEY,JSON.stringify(gym)); }catch(e){} }
+  function renderGym(){
+    var cur=gym.i%gym.rot.length;
+    document.getElementById("gym-today").textContent=gym.rot[cur];
+    var r=document.getElementById("gym-rot"); r.innerHTML="";
+    gym.rot.forEach(function(s,idx){
+      var c=document.createElement("span"); c.className="gchip"+(idx===cur?" on":""); c.textContent=s; r.appendChild(c);
+    });
+    var ed=document.getElementById("gym-edit"); if(document.activeElement!==ed) ed.value=gym.rot.join(", ");
+  }
+
+  // ---- to-do list (persisted locally; Outlook To Do sync in v2) ----
+  var FKEY="cc.todos.v1";
+  var todos=[];
+  function loadTodos(){
+    try{ todos=JSON.parse(localStorage.getItem(FKEY)||"[]")||[]; }catch(e){ todos=[]; }
+  }
+  function saveTodos(){ try{ localStorage.setItem(FKEY,JSON.stringify(todos)); }catch(e){} }
+  function renderTodos(){
+    var box=document.getElementById("focus-list"); box.innerHTML="";
+    if(!todos.length){ box.innerHTML="<div class='empty-todo'>Nothing yet — add your first task above.</div>"; return; }
+    todos.forEach(function(it,i){
+      var row=document.createElement("div"); row.className="fitem"+(it.d?" done":"");
+      var cb=document.createElement("div"); cb.className="fbox"+(it.d?" on":"");
+      cb.onclick=function(){ todos[i].d=!todos[i].d; saveTodos(); renderTodos(); };
+      var sp=document.createElement("span"); sp.className="ftext"; sp.textContent=it.t;
+      var del=document.createElement("span"); del.className="fdel"; del.textContent="×"; del.title="Delete";
+      del.onclick=function(){ todos.splice(i,1); saveTodos(); renderTodos(); };
+      row.appendChild(cb); row.appendChild(sp); row.appendChild(del); box.appendChild(row);
+    });
+  }
+  function addTodo(){
+    var inp=document.getElementById("todo-input"), v=(inp.value||"").trim();
+    if(!v) return; todos.push({t:v,d:false}); inp.value=""; saveTodos(); renderTodos();
+  }
+
+  // ---- launchpad ----
+  function renderTiles(){
+    var box=document.getElementById("tiles"); box.innerHTML="";
+    LINKS.forEach(function(l){
+      var a=document.createElement("a"); a.className="tile";
+      a.href=l.url; if(l.url!=="#"){ a.target="_blank"; a.rel="noopener"; }
+      a.style.setProperty("--tc",l.c);
+      a.style.setProperty("--tg", l.c.replace(")", ",.3)").replace("#","rgba-")); // fallback handled below
+      a.style.boxShadow="none";
+      a.innerHTML="<div class='ic'>"+l.ic+"</div><div class='nm'>"+l.nm+"</div><div class='ds'>"+l.ds+"</div>";
+      a.addEventListener("mouseenter",function(){ a.style.boxShadow="0 0 20px "+hexA(l.c,.3); });
+      a.addEventListener("mouseleave",function(){ a.style.boxShadow="none"; });
+      box.appendChild(a);
+    });
+  }
+  function hexA(hex,a){
+    var h=hex.replace("#",""); if(h.length===3){h=h[0]+h[0]+h[1]+h[1]+h[2]+h[2];}
+    var r=parseInt(h.substr(0,2),16),g=parseInt(h.substr(2,2),16),b=parseInt(h.substr(4,2),16);
+    return "rgba("+r+","+g+","+b+","+a+")";
+  }
+
+  document.getElementById("todo-add").onclick=addTodo;
+  document.getElementById("todo-input").addEventListener("keydown",function(e){ if(e.key==="Enter") addTodo(); });
+
+  // leave-by + gym wiring
+  document.getElementById("lb-arrive").addEventListener("change",function(){ saveLB(); renderLB(); });
+  document.getElementById("lb-mins").addEventListener("change",function(){ saveLB(); renderLB(); });
+  document.getElementById("gym-next").onclick=function(){ gym.i=(gym.i+1)%gym.rot.length; saveGym(); renderGym(); };
+  document.getElementById("gym-edit").addEventListener("change",function(){
+    var arr=this.value.split(",").map(function(x){return x.trim();}).filter(Boolean);
+    if(arr.length){ gym.rot=arr; if(gym.i>=arr.length) gym.i=0; saveGym(); renderGym(); }
+  });
+
+  loadLB(); loadGym(); renderGym();
+  tick(); setInterval(tick,1000);
+  loadTodos(); renderTodos(); renderTiles(); loadWeather(); setInterval(loadWeather,15*60*1000);
+})();
+</script>
+</body>
+</html>
