@@ -7,7 +7,6 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@3.10.0/lib/msal-browser.min.js"></script>
 <style>
   :root{
     --bg:#07070f; --bg2:#0d0d1c; --card:#12122a; --card2:#171734;
@@ -38,10 +37,6 @@
   .greet{font-family:var(--disp);font-weight:700;font-size:1.5rem;margin-top:4px;
          background:linear-gradient(90deg,#fff,#00f0ff);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
   .loc{font-family:var(--mono);font-size:.72rem;color:var(--text2);margin-top:5px;letter-spacing:.08em}
-  .m365-btn{margin-top:11px;background:rgba(0,240,255,.1);color:var(--cyan);border:1px solid rgba(0,240,255,.4);
-    border-radius:9px;padding:7px 13px;font-family:var(--ui);font-weight:600;font-size:.82rem;cursor:pointer;transition:.15s}
-  .m365-btn:hover{background:rgba(0,240,255,.2);box-shadow:0 0 14px rgba(0,240,255,.25)}
-  .m365-btn.connected{color:var(--green);border-color:rgba(0,255,156,.4);background:rgba(0,255,156,.08)}
   .clockwrap{text-align:right}
   #clock{font-family:var(--disp);font-weight:900;font-size:3rem;line-height:1;letter-spacing:.02em;
          color:var(--cyan);text-shadow:0 0 24px rgba(0,240,255,.4)}
@@ -56,6 +51,7 @@
                 background:linear-gradient(90deg,transparent,var(--accent,#00f0ff),transparent);opacity:.7}
   .card.wx{--accent:var(--cyan)} .card.commute{--accent:var(--yellow)}
   .card.focus{--accent:var(--pink)} .card.pad{--accent:var(--green)}
+  .card.agenda{--accent:var(--cyan)} .card.gym{--accent:var(--green)} .card.status{--accent:var(--purple)}
   .ctitle{font-family:var(--mono);font-size:.68rem;letter-spacing:.2em;text-transform:uppercase;
           color:var(--text2);display:flex;align-items:center;gap:8px;margin-bottom:14px}
   .ctitle b{width:7px;height:7px;border-radius:2px;background:var(--accent,#00f0ff);box-shadow:0 0 8px var(--accent,#00f0ff)}
@@ -80,7 +76,7 @@
   .cmt .meta{font-family:var(--mono);font-size:.72rem;color:var(--text2)}
   .cmt .go{font-family:var(--mono);font-size:.7rem;color:var(--yellow);letter-spacing:.1em}
 
-  /* focus / to-do */
+  /* list items (to-do + agenda) */
   .focus-list{display:flex;flex-direction:column;gap:9px}
   .fitem{display:flex;align-items:center;gap:11px;background:rgba(0,0,0,.22);border:1px solid rgba(138,138,181,.12);
          border-radius:10px;padding:9px 12px}
@@ -93,32 +89,24 @@
   .fdel{color:var(--text3);cursor:pointer;font-size:1.2rem;line-height:1;padding:0 2px}
   .fdel:hover{color:var(--pink)}
   .add-row{display:flex;gap:8px;margin-bottom:12px}
-  .add-row input{flex:1;background:rgba(0,0,0,.3);border:1px solid rgba(255,45,120,.25);border-radius:9px;
+  .add-row input[type=text]{flex:1;min-width:0;background:rgba(0,0,0,.3);border:1px solid rgba(255,45,120,.25);border-radius:9px;
     padding:9px 12px;color:var(--text);font-family:var(--ui);font-size:.95rem;outline:none}
-  .add-row input:focus{border-color:var(--pink);box-shadow:0 0 12px rgba(255,45,120,.2)}
+  .add-row input[type=text]:focus{border-color:var(--pink);box-shadow:0 0 12px rgba(255,45,120,.2)}
   .add-row input::placeholder{color:var(--text3)}
-  .add-row button{background:var(--pink);color:#12001a;border:none;border-radius:9px;width:42px;
+  .add-row button{background:var(--pink);color:#12001a;border:none;border-radius:9px;width:42px;flex:0 0 auto;
     font-size:1.4rem;font-weight:700;cursor:pointer;line-height:1;transition:.15s}
   .add-row button:hover{box-shadow:0 0 14px rgba(255,45,120,.5)}
   .empty-todo{font-family:var(--mono);font-size:.74rem;color:var(--text3);padding:8px 2px}
   .fhint{font-family:var(--mono);font-size:.64rem;color:var(--text3);margin-top:10px;letter-spacing:.06em}
 
-  /* M365 cards (agenda + teams) */
-  .card.agenda{--accent:var(--cyan)} .card.teams{--accent:var(--purple)} .card.gym{--accent:var(--green)}
-  .m365-body{min-height:64px}
-  .m365-hint{font-family:var(--mono);font-size:.74rem;color:var(--text3);padding:8px 2px;line-height:1.6}
-  .ev{display:flex;gap:12px;padding:9px 0;border-bottom:1px solid rgba(138,138,181,.1)}
-  .ev:last-child{border-bottom:none}
-  .ev-time{font-family:var(--mono);font-size:.74rem;color:var(--cyan);white-space:nowrap;min-width:58px;padding-top:2px}
-  .ev-sub{font-size:.98rem;color:var(--text);font-weight:500}
-  .ev-loc{font-family:var(--mono);font-size:.64rem;color:var(--text3);margin-top:2px}
-  .chat{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid rgba(138,138,181,.1)}
-  .chat:last-child{border-bottom:none}
-  .chat-dot{width:8px;height:8px;border-radius:50%;flex:0 0 auto;background:transparent;border:1px solid var(--text3)}
-  .chat-dot.unread{background:var(--pink);border-color:var(--pink);box-shadow:0 0 8px var(--pink)}
-  .chat-wrap{min-width:0}
-  .chat-nm{font-weight:600;font-size:.92rem;color:var(--text)}
-  .chat-pv{font-family:var(--mono);font-size:.64rem;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  /* agenda */
+  .ag-time-input{flex:0 0 auto;width:104px;background:rgba(0,0,0,.3);border:1px solid rgba(0,240,255,.25);
+    border-radius:9px;padding:9px 10px;color:var(--text);font-family:var(--mono);font-size:.8rem;outline:none}
+  .ag-time-input:focus{border-color:var(--cyan);box-shadow:0 0 12px rgba(0,240,255,.2)}
+  .ev{display:flex;align-items:center;gap:12px;background:rgba(0,0,0,.22);border:1px solid rgba(138,138,181,.12);
+      border-radius:10px;padding:9px 12px}
+  .ev-time{font-family:var(--mono);font-size:.76rem;color:var(--cyan);white-space:nowrap;min-width:52px}
+  .ev-sub{font-size:1rem;color:var(--text)}
 
   /* launchpad */
   .pad{margin-top:16px}
@@ -154,6 +142,9 @@
   .gym-input{width:100%;margin-top:12px;background:rgba(0,0,0,.25);border:1px solid rgba(138,138,181,.15);
     border-radius:8px;color:var(--text2);font-family:var(--mono);font-size:.68rem;padding:6px 9px;outline:none}
   .gym-input:focus{border-color:var(--green);color:var(--text)}
+  /* status */
+  .status-big{font-family:var(--disp);font-weight:700;font-size:1.4rem;color:#fff;letter-spacing:.02em}
+  .status-sub{font-family:var(--mono);font-size:.74rem;color:var(--text2);margin-top:9px;line-height:1.6}
 
   footer{margin-top:26px;text-align:center;font-family:var(--mono);font-size:.68rem;
          color:var(--text3);letter-spacing:.16em;text-transform:uppercase}
@@ -174,7 +165,6 @@
       <div class="brandline">// NexusFang · Command Center</div>
       <div class="greet" id="greet">Loading…</div>
       <div class="loc" id="loc">Raleigh, NC · Eastern Time</div>
-      <button id="m365-btn" class="m365-btn">⚡ Connect Microsoft 365</button>
     </div>
     <div class="clockwrap">
       <div id="clock">--:--</div>
@@ -223,21 +213,27 @@
       </div>
     </div>
 
-    <!-- AGENDA (Outlook) -->
+    <!-- AGENDA (self-managed) -->
     <div class="card agenda">
-      <div class="ctitle"><b></b> Today's Agenda</div>
-      <div id="agenda-body" class="m365-body"><div class="m365-hint">Connect Microsoft 365 to see your calendar.</div></div>
+      <div class="ctitle"><b></b> Agenda</div>
+      <div class="add-row">
+        <input id="ag-time" type="time" class="ag-time-input">
+        <input id="ag-title" type="text" placeholder="Add event…">
+        <button id="ag-add" title="Add">+</button>
+      </div>
+      <div class="focus-list" id="agenda-list"></div>
+      <div class="fhint">your own schedule · saved in this browser</div>
     </div>
 
     <!-- TO-DO -->
     <div class="card focus">
-      <div class="ctitle"><b></b> <span id="todo-title">To-Do</span></div>
+      <div class="ctitle"><b></b> To-Do</div>
       <div class="add-row">
         <input id="todo-input" type="text" placeholder="Add a task…">
         <button id="todo-add" title="Add">+</button>
       </div>
       <div class="focus-list" id="focus-list"></div>
-      <div class="fhint" id="todo-hint">saved in this browser · connect M365 to sync with Microsoft To Do</div>
+      <div class="fhint">saved in this browser</div>
     </div>
 
     <!-- GYM -->
@@ -249,10 +245,11 @@
       <input id="gym-edit" class="gym-input" placeholder="edit rotation (comma-separated)">
     </div>
 
-    <!-- TEAMS -->
-    <div class="card teams">
-      <div class="ctitle"><b></b> Teams · Recent</div>
-      <div id="teams-body" class="m365-body"><div class="m365-hint">Connect Microsoft 365 to see Teams chats.</div></div>
+    <!-- STATUS -->
+    <div class="card status">
+      <div class="ctitle"><b></b> System Status</div>
+      <div class="status-big">LOCK IN.</div>
+      <div class="status-sub">Discipline &gt; motivation. One rep, one commit, one day at a time.</div>
     </div>
   </div>
 
@@ -282,23 +279,11 @@
     { nm:"Outlook",    ds:"work mail", ic:"✉",  url:"https://outlook.office.com/mail",                 c:"#00f0ff" },
     { nm:"Calendar",   ds:"schedule",  ic:"📅", url:"https://outlook.office.com/calendar",             c:"#b96bff" }
   ];
+  /* =============================================== */
 
-  /* ====== MICROSOFT 365 — paste these after your app registration ======
-     1) Entra admin center -> App registrations -> New registration
-        - Platform: Single-page application (SPA)
-        - Redirect URI: this page's exact URL, e.g. https://nexusfang-tech.github.io/command/
-     2) API permissions (delegated): User.Read, Calendars.Read, Tasks.ReadWrite, Chat.Read
-     3) Copy the IDs below from the app's Overview page.                     */
-  var M365 = {
-    clientId: "",   // Application (client) ID  (GUID)
-    tenantId: ""    // Directory (tenant) ID    (GUID)
-  };
-  /* ===================================================================== */
-
-  var SCOPES = ["User.Read","Calendars.Read","Tasks.ReadWrite","Chat.Read"];
+  function pad(n){ return (n<10?"0":"")+n; }
 
   // ---- clock / greeting ----
-  function pad(n){ return (n<10?"0":"")+n; }
   function tick(){
     var t = new Date(new Date().toLocaleString("en-US",{timeZone:TZ}));
     var h=t.getHours(), m=t.getMinutes(), s=t.getSeconds();
@@ -382,47 +367,58 @@
     var ed=document.getElementById("gym-edit"); if(document.activeElement!==ed) ed.value=gym.rot.join(", ");
   }
 
-  // ---- to-do list (local, or Microsoft To Do when connected) ----
+  // ---- to-do list (local) ----
   var FKEY="cc.todos.v1";
-  var todos=[];              // items: {t, d, id?}  (id present when graph-backed)
-  var todoMode="local";      // "local" | "graph"
-  var todoListId=null;
+  var todos=[];
   function loadTodos(){ try{ todos=JSON.parse(localStorage.getItem(FKEY)||"[]")||[]; }catch(e){ todos=[]; } }
-  function saveTodos(){ if(todoMode==="local"){ try{ localStorage.setItem(FKEY,JSON.stringify(todos)); }catch(e){} } }
+  function saveTodos(){ try{ localStorage.setItem(FKEY,JSON.stringify(todos)); }catch(e){} }
   function renderTodos(){
     var box=document.getElementById("focus-list"); box.innerHTML="";
     if(!todos.length){ box.innerHTML="<div class='empty-todo'>Nothing yet — add your first task above.</div>"; return; }
     todos.forEach(function(it,i){
       var row=document.createElement("div"); row.className="fitem"+(it.d?" done":"");
       var cb=document.createElement("div"); cb.className="fbox"+(it.d?" on":"");
-      cb.onclick=function(){ toggleTodo(i); };
+      cb.onclick=function(){ todos[i].d=!todos[i].d; saveTodos(); renderTodos(); };
       var sp=document.createElement("span"); sp.className="ftext"; sp.textContent=it.t;
       var del=document.createElement("span"); del.className="fdel"; del.textContent="×"; del.title="Delete";
-      del.onclick=function(){ deleteTodo(i); };
+      del.onclick=function(){ todos.splice(i,1); saveTodos(); renderTodos(); };
       row.appendChild(cb); row.appendChild(sp); row.appendChild(del); box.appendChild(row);
     });
   }
   function addTodo(){
     var inp=document.getElementById("todo-input"), v=(inp.value||"").trim();
-    if(!v) return; inp.value="";
-    if(todoMode==="graph"){
-      graph("/me/todo/lists/"+todoListId+"/tasks",{method:"POST",body:JSON.stringify({title:v})})
-        .then(function(t){ todos.unshift({id:t.id,t:t.title,d:false}); renderTodos(); })
-        .catch(function(e){ console.error("todo add",e); });
-    } else { todos.push({t:v,d:false}); saveTodos(); renderTodos(); }
+    if(!v) return; todos.push({t:v,d:false}); inp.value=""; saveTodos(); renderTodos();
   }
-  function toggleTodo(i){
-    if(todoMode==="graph"){
-      var nd=!todos[i].d;
-      graph("/me/todo/lists/"+todoListId+"/tasks/"+todos[i].id,{method:"PATCH",body:JSON.stringify({status:nd?"completed":"notStarted"})})
-        .then(function(){ todos[i].d=nd; renderTodos(); }).catch(function(e){ console.error("todo toggle",e); });
-    } else { todos[i].d=!todos[i].d; saveTodos(); renderTodos(); }
+
+  // ---- agenda (self-managed, local) ----
+  var AKEY="cc.agenda.v1";
+  var agenda=[];
+  function loadAgenda(){ try{ agenda=JSON.parse(localStorage.getItem(AKEY)||"[]")||[]; }catch(e){ agenda=[]; } }
+  function saveAgenda(){ try{ localStorage.setItem(AKEY,JSON.stringify(agenda)); }catch(e){} }
+  function fmtAg(t){
+    if(!t) return "—";
+    var p=t.split(":"), h=+p[0], m=+p[1], h12=(h%12)||12, ap=h<12?"a":"p";
+    return h12+(m?":"+pad(m):"")+ap;
   }
-  function deleteTodo(i){
-    if(todoMode==="graph"){
-      graph("/me/todo/lists/"+todoListId+"/tasks/"+todos[i].id,{method:"DELETE"})
-        .then(function(){ todos.splice(i,1); renderTodos(); }).catch(function(e){ console.error("todo delete",e); });
-    } else { todos.splice(i,1); saveTodos(); renderTodos(); }
+  function renderAgenda(){
+    var box=document.getElementById("agenda-list"); box.innerHTML="";
+    if(!agenda.length){ box.innerHTML="<div class='empty-todo'>No events — add your schedule above.</div>"; return; }
+    agenda.slice().sort(function(a,b){ return (a.time||"99:99").localeCompare(b.time||"99:99"); }).forEach(function(it){
+      var realIdx=agenda.indexOf(it);
+      var row=document.createElement("div"); row.className="ev";
+      var t=document.createElement("div"); t.className="ev-time"; t.textContent=fmtAg(it.time);
+      var s=document.createElement("div"); s.className="ev-sub"; s.style.flex="1"; s.style.minWidth="0"; s.textContent=it.title;
+      var del=document.createElement("span"); del.className="fdel"; del.textContent="×"; del.title="Delete";
+      del.onclick=function(){ agenda.splice(realIdx,1); saveAgenda(); renderAgenda(); };
+      row.appendChild(t); row.appendChild(s); row.appendChild(del); box.appendChild(row);
+    });
+  }
+  function addAgenda(){
+    var tt=document.getElementById("ag-time").value, v=(document.getElementById("ag-title").value||"").trim();
+    if(!v) return;
+    agenda.push({time:tt,title:v});
+    document.getElementById("ag-title").value=""; document.getElementById("ag-time").value="";
+    saveAgenda(); renderAgenda();
   }
 
   // ---- launchpad ----
@@ -443,150 +439,11 @@
     });
   }
 
-  /* ================= MICROSOFT 365 (MSAL + Graph) ================= */
-  var msalApp=null, account=null;
-  function m365Configured(){ return !!(M365.clientId && M365.tenantId); }
-
-  function updateAuthBtn(){
-    var b=document.getElementById("m365-btn");
-    if(!m365Configured()){ b.textContent="⚙ Add M365 IDs in code to connect"; b.className="m365-btn"; return; }
-    if(account){ b.textContent="✓ "+(account.name||account.username||"Connected")+" · sign out"; b.className="m365-btn connected"; }
-    else { b.textContent="⚡ Connect Microsoft 365"; b.className="m365-btn"; }
-  }
-
-  function startMsal(){
-    if(!m365Configured() || typeof msal==="undefined"){ updateAuthBtn(); return; }
-    msalApp = new msal.PublicClientApplication({
-      auth:{ clientId:M365.clientId, authority:"https://login.microsoftonline.com/"+M365.tenantId,
-             redirectUri: window.location.origin + window.location.pathname },
-      cache:{ cacheLocation:"localStorage" }
-    });
-    msalApp.initialize().then(function(){
-      var accts=msalApp.getAllAccounts();
-      if(accts.length){ account=accts[0]; msalApp.setActiveAccount(account); }
-      updateAuthBtn();
-      if(account) loadM365();
-    }).catch(function(e){ console.error("msal init",e); updateAuthBtn(); });
-  }
-  function signIn(){
-    if(!msalApp) return;
-    msalApp.loginPopup({scopes:SCOPES}).then(function(res){
-      account=res.account; msalApp.setActiveAccount(account); updateAuthBtn(); loadM365();
-    }).catch(function(e){ console.error("login",e); });
-  }
-  function signOut(){
-    if(msalApp && account){ msalApp.logoutPopup({account:account}).catch(function(){}); }
-    account=null; todoMode="local"; todoListId=null;
-    document.getElementById("todo-title").textContent="To-Do";
-    loadTodos(); renderTodos(); resetM365Cards(); updateAuthBtn();
-  }
-  function getToken(){
-    return msalApp.acquireTokenSilent({scopes:SCOPES, account:account})
-      .then(function(r){ return r.accessToken; })
-      .catch(function(){ return msalApp.acquireTokenPopup({scopes:SCOPES}).then(function(r){ return r.accessToken; }); });
-  }
-  function graph(path, opts){
-    return getToken().then(function(tok){
-      opts=opts||{}; opts.headers=opts.headers||{}; opts.headers.Authorization="Bearer "+tok;
-      if(opts.body) opts.headers["Content-Type"]="application/json";
-      return fetch("https://graph.microsoft.com/v1.0"+path, opts).then(function(r){
-        if(r.status===204) return null;
-        return r.json().then(function(j){ if(!r.ok) throw j; return j; });
-      });
-    });
-  }
-  function loadM365(){ loadAgenda(); loadTeams(); loadTodoGraph(); }
-  function resetM365Cards(){
-    document.getElementById("agenda-body").innerHTML="<div class='m365-hint'>Connect Microsoft 365 to see your calendar.</div>";
-    document.getElementById("teams-body").innerHTML="<div class='m365-hint'>Connect Microsoft 365 to see Teams chats.</div>";
-  }
-  function fmtTime(iso){
-    var d=new Date(iso), h=d.getHours(), m=d.getMinutes(), h12=(h%12)||12, ap=h<12?"a":"p";
-    return h12+(m?":"+pad(m):"")+ap;
-  }
-
-  // Outlook calendar — today's events
-  function loadAgenda(){
-    var now=new Date(new Date().toLocaleString("en-US",{timeZone:TZ}));
-    var start=new Date(now); start.setHours(0,0,0,0);
-    var end=new Date(now); end.setHours(23,59,59,999);
-    var path="/me/calendarView?startDateTime="+start.toISOString()+"&endDateTime="+end.toISOString()+
-             "&$orderby=start/dateTime&$top=25&$select=subject,start,end,location,isAllDay";
-    graph(path,{headers:{Prefer:'outlook.timezone="Eastern Standard Time"'}}).then(function(d){
-      var box=document.getElementById("agenda-body"), evs=(d&&d.value)||[];
-      if(!evs.length){ box.innerHTML="<div class='m365-hint'>No events today — clear runway. 🚀</div>"; return; }
-      box.innerHTML="";
-      evs.forEach(function(e){
-        var row=document.createElement("div"); row.className="ev";
-        var t=document.createElement("div"); t.className="ev-time";
-        t.textContent=e.isAllDay?"all day":fmtTime(e.start.dateTime);
-        var mid=document.createElement("div"); mid.style.minWidth="0";
-        var sub=document.createElement("div"); sub.className="ev-sub"; sub.textContent=e.subject||"(no subject)";
-        mid.appendChild(sub);
-        if(e.location && e.location.displayName){
-          var l=document.createElement("div"); l.className="ev-loc"; l.textContent=e.location.displayName; mid.appendChild(l);
-        }
-        row.appendChild(t); row.appendChild(mid); box.appendChild(row);
-      });
-    }).catch(function(e){
-      document.getElementById("agenda-body").innerHTML="<div class='m365-hint'>Couldn't load calendar — check permissions.</div>";
-      console.error("agenda",e);
-    });
-  }
-
-  // Microsoft To Do — default list
-  function loadTodoGraph(){
-    graph("/me/todo/lists").then(function(d){
-      var lists=(d&&d.value)||[];
-      var def=lists.filter(function(l){return l.wellknownListName==="defaultList";})[0] || lists[0];
-      if(!def) return null;
-      todoListId=def.id;
-      return graph("/me/todo/lists/"+todoListId+"/tasks?$top=50&$select=id,title,status");
-    }).then(function(d){
-      if(!d) return;
-      todoMode="graph";
-      document.getElementById("todo-title").textContent="To Do";
-      document.getElementById("todo-hint").textContent="synced with Microsoft To Do";
-      todos=((d.value)||[]).filter(function(t){return t.status!=="completed";})
-                           .map(function(t){ return {id:t.id, t:t.title, d:false}; });
-      renderTodos();
-    }).catch(function(e){ console.error("todo list",e); /* stay local */ });
-  }
-
-  // Teams — recent chats with unread indicator
-  function loadTeams(){
-    graph("/me/chats?$top=20&$expand=lastMessagePreview&$select=id,topic,chatType,viewpoint").then(function(d){
-      var box=document.getElementById("teams-body");
-      var chats=((d&&d.value)||[]).filter(function(c){return c.lastMessagePreview;});
-      chats.sort(function(a,b){ return new Date(b.lastMessagePreview.createdDateTime)-new Date(a.lastMessagePreview.createdDateTime); });
-      chats=chats.slice(0,6);
-      if(!chats.length){ box.innerHTML="<div class='m365-hint'>No recent Teams chats.</div>"; return; }
-      box.innerHTML="";
-      chats.forEach(function(c){
-        var unread=true;
-        try{ var read=c.viewpoint && c.viewpoint.lastMessageReadDateTime;
-             if(read) unread = new Date(c.lastMessagePreview.createdDateTime) > new Date(read); }catch(e){}
-        var row=document.createElement("div"); row.className="chat";
-        var dot=document.createElement("div"); dot.className="chat-dot"+(unread?" unread":"");
-        var wrap=document.createElement("div"); wrap.className="chat-wrap";
-        var nm=document.createElement("div"); nm.className="chat-nm";
-        nm.textContent=c.topic || (c.chatType==="oneOnOne"?"Direct message":"Group chat");
-        var pv=document.createElement("div"); pv.className="chat-pv";
-        var body=(c.lastMessagePreview.body && c.lastMessagePreview.body.content)||"";
-        pv.textContent=body.replace(/<[^>]+>/g,"").slice(0,90) || "(no preview)";
-        wrap.appendChild(nm); wrap.appendChild(pv);
-        row.appendChild(dot); row.appendChild(wrap); box.appendChild(row);
-      });
-    }).catch(function(e){
-      document.getElementById("teams-body").innerHTML="<div class='m365-hint'>Couldn't load Teams — check permissions.</div>";
-      console.error("teams",e);
-    });
-  }
-  /* ================= end Microsoft 365 ================= */
-
   // ---- wiring ----
   document.getElementById("todo-add").onclick=addTodo;
   document.getElementById("todo-input").addEventListener("keydown",function(e){ if(e.key==="Enter") addTodo(); });
+  document.getElementById("ag-add").onclick=addAgenda;
+  document.getElementById("ag-title").addEventListener("keydown",function(e){ if(e.key==="Enter") addAgenda(); });
   document.getElementById("lb-arrive").addEventListener("change",function(){ saveLB(); renderLB(); });
   document.getElementById("lb-mins").addEventListener("change",function(){ saveLB(); renderLB(); });
   document.getElementById("gym-next").onclick=function(){ gym.i=(gym.i+1)%gym.rot.length; saveGym(); renderGym(); };
@@ -594,17 +451,14 @@
     var arr=this.value.split(",").map(function(x){return x.trim();}).filter(Boolean);
     if(arr.length){ gym.rot=arr; if(gym.i>=arr.length) gym.i=0; saveGym(); renderGym(); }
   });
-  document.getElementById("m365-btn").onclick=function(){
-    if(!m365Configured()){ console.warn("Set M365.clientId and M365.tenantId in the code."); return; }
-    account ? signOut() : signIn();
-  };
 
   // ---- boot ----
   loadLB(); loadGym(); renderGym();
+  loadAgenda(); renderAgenda();
+  loadTodos(); renderTodos();
+  renderTiles();
   tick(); setInterval(tick,1000);
-  loadTodos(); renderTodos(); renderTiles();
   loadWeather(); setInterval(loadWeather,15*60*1000);
-  startMsal();
 })();
 </script>
 </body>
